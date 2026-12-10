@@ -70,6 +70,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  /**
+   * Playwright and the preview scripts reach the dev server as 127.0.0.1 while
+   * Next considers localhost its own origin. Next 16.5 blocks dev resources for
+   * a cross-origin host, and a blocked dev resource means the client bundle never
+   * hydrates — every form falls back to a native GET submit. Allow the loopback
+   * spellings only; production ignores this option entirely.
+   */
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   reactStrictMode: true,
   poweredByHeader: false,
   /**
@@ -140,6 +148,14 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
+  },
+  /**
+   * Recorded by the Next security upgrade (16.4.3 → 16.5.1). It tells the
+   * framework's own upgrade tooling which lane this app is on, so a future
+   * advisory is handled the same way rather than re-litigated per checkout.
+   */
+  experimental: {
+    agentUpgrade: "security",
   },
 };
 
