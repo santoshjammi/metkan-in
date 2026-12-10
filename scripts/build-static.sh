@@ -37,10 +37,11 @@ step() {
 # ---------------------------------------------------------------------------
 export NEXT_OUTPUT=export
 export NEXT_PUBLIC_ENQUIRY_ENDPOINT=/enquiry.php
+export NEXT_PUBLIC_ADMISSION_ENDPOINT=/admission.php
 
 step "mode"
-printf 'NEXT_OUTPUT=%s\nNEXT_PUBLIC_ENQUIRY_ENDPOINT=%s\n' \
-  "$NEXT_OUTPUT" "$NEXT_PUBLIC_ENQUIRY_ENDPOINT"
+printf 'NEXT_OUTPUT=%s\nNEXT_PUBLIC_ENQUIRY_ENDPOINT=%s\nNEXT_PUBLIC_ADMISSION_ENDPOINT=%s\n' \
+  "$NEXT_OUTPUT" "$NEXT_PUBLIC_ENQUIRY_ENDPOINT" "$NEXT_PUBLIC_ADMISSION_ENDPOINT"
 
 [ -x "$ROOT/node_modules/.bin/next" ] || fail "node_modules/.bin/next not found - run npm install first"
 
@@ -55,6 +56,14 @@ printf 'NEXT_OUTPUT=%s\nNEXT_PUBLIC_ENQUIRY_ENDPOINT=%s\n' \
 # For local verification of the artifact, override deliberately:
 #   MITT_LOCAL_URL_OK=1 npm run build:static
 SITE_URL="${NEXT_PUBLIC_SITE_URL:-}"
+# Next reads .env.local for the build; this script runs before next does. Read the
+# same file for this one value so a developer does not have to re-export the
+# origin on every run (and cannot forget it, which is the failure this gate is
+# here to prevent).
+if [ -z "$SITE_URL" ] && [ -f "$ROOT/.env.local" ]; then
+  SITE_URL="$(grep -E '^NEXT_PUBLIC_SITE_URL=' "$ROOT/.env.local" | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'")"
+  export NEXT_PUBLIC_SITE_URL="$SITE_URL"
+fi
 if [ -z "$SITE_URL" ]; then
   if [ "${MITT_LOCAL_URL_OK:-0}" = "1" ]; then
     printf 'WARNING: NEXT_PUBLIC_SITE_URL unset (MITT_LOCAL_URL_OK=1). Canonicals, sitemap\n' >&2
@@ -74,8 +83,8 @@ esac
 
 # The PHP endpoint is written by another track; if it is not here, the static
 # build would ship a form that posts to /enquiry.php and gets a 404. Refuse.
-if [ ! -f "$ROOT/public/enquiry.php" ]; then
-  fail "public/enquiry.php is missing. The static artifact has no Node API, so the enquiry form would post to a 404 and every lead would be lost. Ship the PHP endpoint (public/enquiry.php) before building."
+if [ ! -f "$ROOT/public/enquiry.php" ] || [ ! -f "$ROOT/public/admission.php" ]; then
+  fail "public/enquiry.php or public/admission.php is missing. The static artifact has no Node API, so the enquiry form would post to a 404 and every lead would be lost. Ship both PHP endpoints before building."
 fi
 
 # A stale out/ from an earlier run must never be mistaken for this build's
@@ -86,7 +95,18 @@ rm -rf "$OUT"
 # 2. Build.
 # ---------------------------------------------------------------------------
 step "next build (static export)"
-"$ROOT/node_modules/.bin/next" build || fail "next build exited non-zero in static-export mode"
+# Next 16 stops ONCE after a security advisory lands and exits 1 to print the
+# upgrade recommendation; the immediately following run proceeds. Treat that
+# exact case as a retry, and any other failure as a failure.
+if ! "$ROOT/node_modules/.bin/next" build > /tmp/mitt-next-build.log 2>&1; then
+  if grep -q "affected by a known security vulnerability" /tmp/mitt-next-build.log; then
+    step "next build - advisory notice, retrying once"
+    "$ROOT/node_modules/.bin/next" build || { tail -40 /tmp/mitt-next-build.log; fail "next build exited non-zero after the advisory retry"; }
+  else
+    tail -40 /tmp/mitt-next-build.log
+    fail "next build exited non-zero in static-export mode"
+  fi
+fi
 
 # ---------------------------------------------------------------------------
 # 3. Prove the artifact. Every path below is relative to out/.
@@ -104,8 +124,8 @@ if [ -e "$OUT/api" ]; then
   fail "out/api exists - static export must not contain route handlers"
 fi
 
-if [ ! -f "$OUT/enquiry.php" ]; then
-  fail "out/enquiry.php missing - the form would post to a dead endpoint on the host"
+if [ ! -f "$OUT/enquiry.php" ] || [ ! -f "$OUT/admission.php" ]; then
+  fail "enquiry.php or admission.php missing - the form would post to a dead endpoint on the host"
 fi
 
 if [ ! -f "$OUT/.htaccess" ]; then
@@ -119,8 +139,8 @@ fi
 [ -f "$OUT/opengraph-image" ] || fail "out/opengraph-image missing - social card would 404"
 
 # The endpoint switch has to be in the shipped bundle, not just in this shell.
-if ! grep -rqF "/enquiry.php" "$OUT/_next/static"; then
-  fail "no client chunk mentions /enquiry.php - the form is still posting to /api/enquiry, which does not exist on the host"
+if ! grep -rqF "/enquiry.php" "$OUT/_next/static" || ! grep -rqF "/admission.php" "$OUT/_next/static"; then
+  fail "no client chunk mentions /enquiry.php or /admission.php - the form is still posting to an internal API"
 fi
 
 # ---------------------------------------------------------------------------

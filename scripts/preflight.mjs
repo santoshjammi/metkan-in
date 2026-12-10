@@ -346,6 +346,56 @@ async function checkLeadStore() {
  * with unverified provenance. They may stay (the pages carry a disclosure
  * caption) but a human must confirm the licence or replace them.
  */
+/**
+ * The trainee lead store. Same contract as the enquiry store, and a blocker for
+ * the same reason: a form that cannot write must not report success, so a
+ * deployment that cannot create this directory would lose every trade-test
+ * request.
+ */
+async function checkAdmissionStore() {
+  const configured = env("MITT_ADMISSION_DIR");
+  const raw = configured || "./var/admissions";
+  const directory = path.isAbsolute(raw) ? raw : path.resolve(ROOT, raw);
+
+  try {
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    await access(directory, constants.W_OK);
+  } catch (error) {
+    fail(
+      "admissions store",
+      true,
+      `not writable: ${directory} (${error.code ?? "error"})`,
+      "create it with mode 0700 and give the node user ownership, or set MITT_ADMISSION_DIR to a writable path",
+    );
+    return;
+  }
+
+  pass("admissions store", path.relative(ROOT, directory) || ".");
+}
+
+/**
+ * The handoff that puts a trainee into the workers database.
+ *
+ * A warning, not a blocker: with the values unset the site still stores the
+ * lead and records `registrySync: not-configured`. What it cannot do is give the
+ * registry the person — so this is reported loudly and never silently.
+ */
+async function checkRegistryHandoff() {
+  const url = env("MITT_REGISTRY_INGEST_URL");
+  const secret = env("MITT_REGISTRY_INGEST_SECRET");
+
+  if (url && secret) {
+    pass("registry handoff", "configured");
+    return;
+  }
+
+  warn(
+    "registry handoff",
+    "not configured - trade-test leads will be stored on the site but will NOT reach the workers database",
+    "set MITT_REGISTRY_INGEST_URL and MITT_REGISTRY_INGEST_SECRET (the secret must match the registry)",
+  );
+}
+
 async function checkPlaceholderMedia() {
   const filenames = ["hero-welding.jpg", "facility-corridor.jpg"];
   const present = [];
@@ -404,6 +454,8 @@ async function main() {
   checkNotification();
   await checkLegalReview();
   await checkLeadStore();
+  await checkAdmissionStore();
+  await checkRegistryHandoff();
   await checkPlaceholderMedia();
 
   printTable(loaded);

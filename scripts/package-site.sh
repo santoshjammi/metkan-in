@@ -42,11 +42,11 @@ NEXT_PUBLIC_SITE_URL="$SITE_URL" npm run build:static | tail -6
 
 # ---- 3. verify the artifact (fail before zipping) ----------------------
 echo "== verify"
-for required in index.html 404.html .htaccess enquiry.php enquiry-config.php contact/index.html _next; do
+for required in index.html 404.html .htaccess enquiry.php admission.php enquiry-config.php admission-config.php contact/index.html admissions/index.html _next; do
   [ -e "$OUT/$required" ] || die "out/$required missing - the artifact is incomplete"
 done
 [ -d "$OUT/api" ] && die "out/api exists - that is a server build, not a static export"
-[ -f "$OUT/enquiry.php" ] || die "no PHP endpoint: the form would post to a 404 on the host"
+[ -f "$OUT/enquiry.php" ] && [ -f "$OUT/admission.php" ] || die "no PHP endpoint(s): a form would post to a 404 on the host"
 
 # The whole point of this script: no localhost anywhere in the served metadata.
 LOCAL_HITS="$(grep -rl 'http://localhost:3210' "$OUT" --include='*.html' --include='*.xml' --include='*.txt' 2>/dev/null | head -5 || true)"

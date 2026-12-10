@@ -43,6 +43,8 @@ const routes: SitemapRoute[] = [
   { path: "/capabilities", changeFrequency: "monthly", priority: 0.8 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.8 },
   { path: "/training", changeFrequency: "monthly", priority: 0.7 },
+  /* The only route written for a trainee; the campaign points every channel here. */
+  { path: "/admissions", changeFrequency: "monthly", priority: 0.9 },
   { path: "/our-process", changeFrequency: "monthly", priority: 0.7 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },

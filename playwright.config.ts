@@ -31,6 +31,7 @@ export default defineConfig({
         env: {
           // Isolated lead store so tests never touch a real enquiry directory.
           MITT_LEAD_DIR: ".test-leads",
+          MITT_ADMISSION_DIR: ".test-admissions",
           MITT_RATE_LIMIT_MAX: "1000",
         },
       },

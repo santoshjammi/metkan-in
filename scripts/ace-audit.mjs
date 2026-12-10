@@ -62,11 +62,18 @@ for (const file of walk(ROOT).sort()) {
 
   pages.push({ route, file, title: titleText, titleLen: titleText.length, desc, descLen: desc.length, canonical,
     h1: h1s.length, h1Text: h1s[0] ?? "", h2: h2s.length, h3: h3s.length, jsonld,
-    imgs: imgs.length, noAlt, internal: internal.size, words, og: og.length, hasDate, answerWords });
+    imgs: imgs.length, noAlt, internal: internal.size, words, og: og.length, hasDate, answerWords, html });
 }
 
-const NOINDEX_ROUTES = /^\/(thank-you|404|_not-found)\/?$/;
-const isNoIndex = (route) => NOINDEX_ROUTES.test(route);
+/**
+ * Confirmation screens and the 404 are legitimately absent from search: they
+ * carry no canonical, are thin by nature, and must not be optimised. The list
+ * is matched against the built HTML's own robots meta as well as the route, so
+ * a new confirmation page cannot be forgotten here.
+ */
+const NOINDEX_ROUTES = /^\/(thank-you|admissions\/thank-you|404|_not-found)\/?$/;
+const isNoIndex = (route, html) =>
+  NOINDEX_ROUTES.test(route) || /<meta name="robots"[^>]*noindex/i.test(html ?? "");
 
 const bad = [];
 const warn = [];
@@ -74,20 +81,20 @@ for (const p of pages) {
   if (p.h1 !== 1) bad.push(`${p.route}: h1 count ${p.h1}`);
   if (!p.title) bad.push(`${p.route}: no title`);
   else if (p.titleLen > 62) warn.push(`${p.route}: title ${p.titleLen} chars (>62 truncates in SERP)`);
-  else if (p.titleLen < 30 && !isNoIndex(p.route)) warn.push(`${p.route}: title ${p.titleLen} chars (too short to carry keywords)`);
+  else if (p.titleLen < 30 && !isNoIndex(p.route, p.html)) warn.push(`${p.route}: title ${p.titleLen} chars (too short to carry keywords)`);
   if (!p.desc) bad.push(`${p.route}: no meta description`);
   else if (p.descLen < 70 || p.descLen > 165) warn.push(`${p.route}: description ${p.descLen} chars (want 70-165)`);
   // A 404 or a noindex confirmation page legitimately has no canonical and is not
   // competing for a query, so it is exempt from the ranking checks.
-  if (!p.canonical && !isNoIndex(p.route)) bad.push(`${p.route}: no canonical`);
+  if (!p.canonical && !isNoIndex(p.route, p.html)) bad.push(`${p.route}: no canonical`);
   if (p.jsonld.includes("INVALID")) bad.push(`${p.route}: invalid JSON-LD`);
   if (p.noAlt > 0) bad.push(`${p.route}: ${p.noAlt} img without alt`);
-  if (p.og < 4 && !isNoIndex(p.route)) warn.push(`${p.route}: only ${p.og}/4 OG tags`);
-  if (p.words < 250 && !isNoIndex(p.route)) warn.push(`${p.route}: thin (${p.words} words)`);
-  if (!p.hasDate && !isNoIndex(p.route)) warn.push(`${p.route}: no visible updated/reviewed date (EEAT)`);
-  if ((p.answerWords < 25 || p.answerWords > 90) && !isNoIndex(p.route))
+  if (p.og < 4 && !isNoIndex(p.route, p.html)) warn.push(`${p.route}: only ${p.og}/4 OG tags`);
+  if (p.words < 250 && !isNoIndex(p.route, p.html)) warn.push(`${p.route}: thin (${p.words} words)`);
+  if (!p.hasDate && !isNoIndex(p.route, p.html)) warn.push(`${p.route}: no visible updated/reviewed date (EEAT)`);
+  if ((p.answerWords < 25 || p.answerWords > 90) && !isNoIndex(p.route, p.html))
     warn.push(`${p.route}: first paragraph ${p.answerWords} words (AEO wants a 40-60 word answer block)`);
-  if (p.internal < 8 && !isNoIndex(p.route)) warn.push(`${p.route}: only ${p.internal} internal links`);
+  if (p.internal < 8 && !isNoIndex(p.route, p.html)) warn.push(`${p.route}: only ${p.internal} internal links`);
 }
 
 console.log(`\nACE AUDIT - ${pages.length} built pages from ${ROOT}\n`);

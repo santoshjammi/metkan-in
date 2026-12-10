@@ -88,6 +88,9 @@ export const nav = [
   { label: "For employers", href: "/for-employers" },
   { label: "Capabilities", href: "/capabilities" },
   { label: "Training", href: "/training" },
+  /* The trainee entry point. Kept next to Training because that is the page a
+     prospective student lands on first. */
+  { label: "Admissions", href: "/admissions" },
   { label: "Our process", href: "/our-process" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },

@@ -23,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       /* The enquiry endpoint is not a page, and the confirmation screen is
          only meaningful immediately after a submission. */
-      disallow: ["/api/", "/thank-you"],
+      disallow: ["/api/", "/thank-you", "/admissions/thank-you"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,

@@ -25,3 +25,4 @@ AGENTS.md
 
 # packaged deploy snapshots
 dist/
+.test-admissions/

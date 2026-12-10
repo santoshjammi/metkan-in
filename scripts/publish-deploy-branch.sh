@@ -37,13 +37,13 @@ else
 fi
 
 # ---- 2. refuse to publish an incomplete or wrong-shaped artifact -------
-for required in index.html 404.html .htaccess enquiry.php enquiry-config.php contact/index.html; do
+for required in index.html 404.html .htaccess enquiry.php admission.php enquiry-config.php admission-config.php contact/index.html admissions/index.html; do
   [ -e "$OUT/$required" ] || die "out/$required missing - refusing to publish"
 done
 [ -d "$OUT/api" ] && die "out/api exists - that is a server build, not a static export"
 [ -d "$OUT/_next/static" ] || die "out/_next/static missing - CSS/JS would 404 on the host"
 PHP_COUNT="$(find "$OUT" -maxdepth 1 -name '*.php' | wc -l | tr -d ' ')"
-[ "$PHP_COUNT" -ge 2 ] || die "expected enquiry.php and enquiry-config.php at the root of out/"
+[ "$PHP_COUNT" -ge 4 ] || die "expected enquiry.php, admission.php and their config files at the root of out/"
 say PASS "artifact complete ($(find "$OUT" -type f | wc -l | tr -d ' ') files, $(du -sh "$OUT" | cut -f1))"
 
 # ---- 3. publish into a throwaway worktree ------------------------------

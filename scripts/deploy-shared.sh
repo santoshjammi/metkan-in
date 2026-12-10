@@ -35,7 +35,7 @@ get_secret() {
 
 # ---- 1. precondition: a complete artifact -------------------------------
 [ -d "$OUT_DIR" ] || die "out/ not found. Run: npm run build:static"
-for required in index.html 404.html .htaccess enquiry.php contact/index.html; do
+for required in index.html 404.html .htaccess enquiry.php admission.php contact/index.html admissions/index.html; do
   [ -e "$OUT_DIR/$required" ] || die "out/$required missing - the export is incomplete, refusing to deploy"
 done
 [ -d "$OUT_DIR/api" ] && die "out/api exists - this looks like a server build, not a static export"

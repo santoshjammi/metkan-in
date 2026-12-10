@@ -45,7 +45,7 @@ export const NOTIFY_BUDGET_MS = 6000;
 /** Per-request ceiling for the webhook POST. */
 export const WEBHOOK_TIMEOUT_MS = 5000;
 
-interface SmtpConfig {
+export interface SmtpConfig {
   host: string;
   port: number;
   secure: boolean;
@@ -113,7 +113,7 @@ function configValue(envName: string, keychainAccount: string): string | undefin
   return fromStore ?? undefined;
 }
 
-function readWebhookUrl(): string | null {
+export function readWebhookUrl(): string | null {
   const raw = configValue("MITT_NOTIFY_WEBHOOK", "notify-webhook");
   if (!raw) return null;
 
@@ -140,7 +140,7 @@ function readWebhookUrl(): string | null {
   return null;
 }
 
-function readSmtpConfig(): SmtpConfig | null {
+export function readSmtpConfig(): SmtpConfig | null {
   const host = configValue("MITT_SMTP_HOST", "smtp-host");
   const from = configValue("MITT_SMTP_FROM", "smtp-from");
   /* MITT_NOTIFY_TO is required: an SMTP transport with no recipient is not a

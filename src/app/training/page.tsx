@@ -92,6 +92,24 @@ export default function TrainingPage() {
         <p className="copy-ink mt-8 max-w-[70ch] border-l-2 border-copper pl-4">
           {programmeNote}
         </p>
+
+        {/* The trainee entry point. Employers arriving here are not the only
+            readers of this page, and until now they were the only ones served. */}
+        <div className="mt-10 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-[1.05rem] font-medium text-text-dark">
+              Want to train here rather than hire from here?
+            </p>
+            <p className="copy-ink mt-1 max-w-[56ch] text-[0.92rem]">
+              Request a free practical trade test: 30 minutes on a booth, a photo of your weld,
+              and a one-page report on what to fix.
+            </p>
+          </div>
+          <Button href="/admissions" size="lg" className="shrink-0">
+            Request a trade test
+            <ArrowRight aria-hidden="true" size={16} strokeWidth={1.6} />
+          </Button>
+        </div>
       </Section>
 
       {/* -- 02 -- The facility the training actually runs in --------------- */}

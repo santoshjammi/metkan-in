@@ -17,6 +17,7 @@
 
 import { z } from "zod";
 import { tradeSlugs } from "@/content/capabilities";
+import { TRADES, EXPERIENCE, WHEN, HEARD } from "@/content/admissions";
 
 /* ── shared constants ────────────────────────────────────────────────────── */
 
@@ -67,6 +68,55 @@ function optionalText(max: number, message: string) {
 const tradeSchema = z.enum(tradeSlugs, {
   error: "Choose a trade from the list, or leave this blank.",
 });
+
+/* ── Admission Schema ────────────────────────────────────────────────────── */
+
+const admissionFieldsShape = {
+  fullName: z
+    .string({ error: "Please enter your name." })
+    .trim()
+    .min(2, "Please enter at least 2 characters.")
+    .max(80, "Please use 80 characters or fewer."),
+  phone: z
+    .string({ error: "Enter a mobile number we can call you on." })
+    .trim()
+    .min(7, "Please enter a valid phone number.")
+    .max(18, "Please use 18 characters or fewer.")
+    .regex(PHONE_PATTERN, "Use digits, spaces, + or - only."),
+  trade: z.enum(TRADES, { error: "Choose a trade, or pick 'not sure yet'." }),
+  experience: z.preprocess(blankToUndefined, z.enum(EXPERIENCE).optional()),
+  when: z.preprocess(blankToUndefined, z.enum(WHEN).optional()),
+  heard: z.preprocess(blankToUndefined, z.enum(HEARD).optional()),
+  email: optionalText(120, "That email does not look right."),
+  consent: z.literal(true, {
+    error: "Please confirm we may contact you about your enquiry.",
+  }),
+} as const;
+
+export const admissionFieldsSchema = z.object(admissionFieldsShape).strict();
+
+export const admissionSchema = z
+  .object({
+    ...admissionFieldsShape,
+    [HONEYPOT_FIELD]: z
+      .string({ error: "Submission rejected." })
+      .max(0, "Submission rejected.")
+      .optional(),
+    renderedAt: z
+      .number({ error: "Submission rejected." })
+      .refine((value) => Number.isFinite(value), "Submission rejected.")
+      .refine((value) => value <= Date.now(), "Submission rejected.")
+      .refine(
+        (value) => Date.now() - value >= MIN_RENDER_DELAY_MS,
+        "Submission rejected.",
+      ),
+  })
+  .strict();
+
+export type AdmissionFields = z.output<typeof admissionFieldsSchema>;
+export type AdmissionSubmission = z.output<typeof admissionSchema>;
+
+/* ── Enquiry Schema ──────────────────────────────────────────────────────── */
 
 const fieldsShape = {
   name: z
@@ -257,4 +307,47 @@ export function parseEnquiry(input: unknown): ParseEnquiryResult {
 /** /thank-you accepts `?ref=` only when it matches the issued format. */
 export function isValidReference(value: unknown): value is string {
   return typeof value === "string" && REFERENCE_PATTERN.test(value);
+}
+
+/* ── admissions ──────────────────────────────────────────────────────────── */
+
+export type ParseAdmissionResult =
+  | { ok: true; data: AdmissionFields }
+  | { ok: false; reason: "bot_check" | "validation"; fieldErrors: EnquiryFieldErrors };
+
+/**
+ * Authoritative parse for the trainee form. Mirrors `parseEnquiry`: returns,
+ * never throws, and keeps the bot traps out of the field-error path so a probe
+ * cannot tell which trap fired.
+ */
+export function parseAdmission(input: unknown): ParseAdmissionResult {
+  const parsed = admissionSchema.safeParse(input);
+
+  if (parsed.success) {
+    const value = parsed.data;
+    const data: AdmissionFields = {
+      fullName: value.fullName,
+      phone: value.phone,
+      trade: value.trade,
+      experience: value.experience,
+      when: value.when,
+      heard: value.heard,
+      email: value.email,
+      consent: value.consent,
+    };
+    return { ok: true, data };
+  }
+
+  const botTrapFired = parsed.error.issues.some((issue) => {
+    const key = issue.path[0];
+    return key === HONEYPOT_FIELD || key === "renderedAt";
+  });
+
+  if (botTrapFired) return { ok: false, reason: "bot_check", fieldErrors: {} };
+
+  return {
+    ok: false,
+    reason: "validation",
+    fieldErrors: collectFieldErrors(parsed.error),
+  };
 }
