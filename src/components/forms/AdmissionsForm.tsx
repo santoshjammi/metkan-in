@@ -161,6 +161,15 @@ export function AdmissionsForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...parsed.data,
+          /*
+           * `heard` is what the visitor chose; `src` is where the link came
+           * from. Both travel, because they disagree exactly when a flyer QR
+           * lands on a Google-post URL — and the disagreement is the useful part.
+           */
+          src:
+            typeof window === "undefined"
+              ? null
+              : new URLSearchParams(window.location.search).get("src"),
           [HONEYPOT_FIELD]: honeypot,
           renderedAt: renderedAt.current,
         }),

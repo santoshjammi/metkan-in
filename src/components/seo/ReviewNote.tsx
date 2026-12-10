@@ -25,6 +25,12 @@ export interface ReviewNoteProps {
   tone?: ReviewNoteTone;
   className?: string;
   /**
+   * Override the visible review date. The default is the site-wide editorial
+   * date; a page materially revised later must say so rather than claim the
+   * older date, or the EEAT line is not true of that page.
+   */
+  label?: string;
+  /**
    * The editorial note is identical on every page, so it is rendered by default.
    * Set to false only where the surrounding copy already states the same thing
    * word for word.
@@ -41,7 +47,12 @@ export interface ReviewNoteProps {
  * No reviewer name, credential or external verification is asserted, because
  * none exists.
  */
-export function ReviewNote({ tone = "dark", className, withNote = true }: ReviewNoteProps) {
+export function ReviewNote({
+  tone = "dark" as ReviewNoteTone,
+  className,
+  label,
+  withNote = true,
+}: ReviewNoteProps) {
   const t = toneClasses[tone];
 
   return (
@@ -53,7 +64,7 @@ export function ReviewNote({ tone = "dark", className, withNote = true }: Review
         className,
       )}
     >
-      <span className={cn("font-medium", t.label)}>{editorial.reviewLabel}</span>
+      <span className={cn("font-medium", t.label)}>{label ?? editorial.reviewLabel}</span>
       {withNote ? <span> · {editorial.reviewNote}</span> : null}
     </p>
   );

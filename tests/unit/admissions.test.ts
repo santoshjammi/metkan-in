@@ -6,6 +6,7 @@ import {
   admissionFieldsSchema,
   admissionSchema,
   isLikelyBot,
+  isValidMobile,
   isValidReference,
   parseAdmission,
 } from "@/lib/validation";
@@ -25,6 +26,31 @@ function validPayload(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+describe("mobile number rule", () => {
+  /*
+   * This rule exists twice — here and in public/admission.php — because the
+   * public host runs PHP. A number that passes one and fails the other is a
+   * lead that silently disappears on the runtime that matters.
+   */
+  it("accepts an Indian mobile with or without the country code", () => {
+    for (const phone of ["9876543210", "98765 43210", "+91 98765 43210", "+919876543210", "09876543210"]) {
+      expect(admissionFieldsSchema.safeParse(validPayload({ phone })).success).toBe(true);
+    }
+  });
+
+  it("rejects numbers too short to call, and repeated digits", () => {
+    for (const phone of ["1234567", "123456789", "9999999999", "0000000000"]) {
+      expect(admissionFieldsSchema.safeParse(validPayload({ phone })).success).toBe(false);
+    }
+  });
+
+  it("exposes the same rule the route uses", () => {
+    expect(isValidMobile("9876543210")).toBe(true);
+    expect(isValidMobile("12345")).toBe(false);
+    expect(isValidMobile("1111111111")).toBe(false);
+  });
+});
 
 describe("admissionFieldsSchema", () => {
   it("accepts a complete, honest submission", () => {
@@ -64,6 +90,12 @@ describe("admissionFieldsSchema", () => {
   it("rejects a trade outside the published list", () => {
     const parsed = admissionFieldsSchema.safeParse(validPayload({ trade: "astronaut" }));
     expect(parsed.success).toBe(false);
+  });
+
+  it("accepts a campaign source and keeps it", () => {
+    const parsed = admissionFieldsSchema.safeParse(validPayload({ src: "gmb" }));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.src).toBe("gmb");
   });
 
   it("rejects unknown keys, so nothing rides along unnoticed", () => {

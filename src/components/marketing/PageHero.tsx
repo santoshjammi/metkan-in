@@ -88,8 +88,10 @@ export interface PageHeroProps {
    * paragraph under the h1, before the lede, so an answer engine can lift it.
    */
   answer?: string;
-  /** Show the site-wide editorial review line under the hero copy. */
+  /** Show the editorial review line under the hero copy. */
   reviewed?: boolean;
+  /** Override the review date for a page revised after the site-wide date. */
+  reviewedLabel?: string;
   cta?: { label: string; href: string };
   secondary?: { label: string; href: string };
   meta?: PageHeroMeta;
@@ -112,6 +114,7 @@ export function PageHero({
   lede,
   answer,
   reviewed = false,
+  reviewedLabel,
   cta,
   secondary,
   meta,
@@ -174,7 +177,7 @@ export function PageHero({
             ) : null}
 
             {reviewed ? (
-              <ReviewNote tone={textTone} className="mt-7" />
+              <ReviewNote tone={textTone} label={reviewedLabel} className="mt-7" />
             ) : null}
 
             {cta || secondary ? (

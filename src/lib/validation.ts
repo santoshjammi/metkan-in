@@ -46,6 +46,20 @@ export const HEADCOUNT_BANDS = ["1-5", "6-25", "26-100", "100+"] as const;
 export const EMPLOYMENT_TYPES = ["permanent", "contract", "other"] as const;
 export const TIMELINES = ["immediate", "30d", "90d", "exploring"] as const;
 
+/**
+ * A mobile number we can actually call.
+ *
+ * The static host validates in PHP and the Node artifact validates here, so the
+ * rule must be the same in both or a submission passes on one runtime and is
+ * refused on the other. Digits are counted after stripping spaces, dashes and
+ * the plus; 10–13 covers an Indian mobile with or without its country code, and
+ * a number made of one repeated digit is not a number.
+ */
+export function isValidMobile(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 13 && new Set(digits).size > 1;
+}
+
 /** Digits, spaces, `+` and `-` only — BUILD-SPEC §5. */
 const PHONE_PATTERN = /^[0-9+\-\s]+$/;
 
@@ -82,12 +96,15 @@ const admissionFieldsShape = {
     .trim()
     .min(7, "Please enter a valid phone number.")
     .max(18, "Please use 18 characters or fewer.")
-    .regex(PHONE_PATTERN, "Use digits, spaces, + or - only."),
+    .regex(PHONE_PATTERN, "Use digits, spaces, + or - only.")
+    .refine(isValidMobile, "Enter a mobile number we can call you on."),
   trade: z.enum(TRADES, { error: "Choose a trade, or pick 'not sure yet'." }),
   experience: z.preprocess(blankToUndefined, z.enum(EXPERIENCE).optional()),
   when: z.preprocess(blankToUndefined, z.enum(WHEN).optional()),
   heard: z.preprocess(blankToUndefined, z.enum(HEARD).optional()),
   email: optionalText(120, "That email does not look right."),
+  /** `?src=` from the page (`gmb`, `wa`, `flyer`). Provenance, never trusted for anything else. */
+  src: optionalText(24, "That source is too long."),
   consent: z.literal(true, {
     error: "Please confirm we may contact you about your enquiry.",
   }),
@@ -333,6 +350,7 @@ export function parseAdmission(input: unknown): ParseAdmissionResult {
       when: value.when,
       heard: value.heard,
       email: value.email,
+      src: value.src,
       consent: value.consent,
     };
     return { ok: true, data };

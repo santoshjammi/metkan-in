@@ -205,7 +205,10 @@ export async function notifyAdmission(record: AdmissionRecord): Promise<NotifyRe
 
 /* ── 3. hand to the registry ─────────────────────────────────────────────── */
 
-const REGISTRY_TIMEOUT_MS = 3000;
+/* The registry refreshes its `_current` projections on insert, which on a real
+ * dataset can take a couple of seconds. Three was too tight and produced a retry
+ * for a request that had in fact succeeded. */
+const REGISTRY_TIMEOUT_MS = 5000;
 
 /**
  * POST the lead to the internal app so it becomes a candidate row whose
@@ -249,7 +252,13 @@ export async function syncAdmissionToRegistry(record: AdmissionRecord): Promise<
       });
 
       if (response.status === 201) return "sent";
-      if (response.status === 200) return "duplicate";
+      /*
+       * 200 means "this reference is already in the ledger". For a reference we
+       * are posting for the first time, that can only be our own earlier attempt
+       * in this loop — the first one landed and its response was lost. Only a
+       * first-try 200 is somebody else's lead.
+       */
+      if (response.status === 200) return attempt === 0 ? "duplicate" : "sent";
       /* 4xx is a contract problem: retrying would send the same rejected bytes. */
       if (response.status >= 400 && response.status < 500) return "failed";
     } catch {

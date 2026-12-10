@@ -171,11 +171,20 @@ function validate(array $payload): array
         $data['fullName'] = $name;
     }
 
+    /*
+     * Mirrors isValidMobile() in src/lib/validation.ts exactly. A number that
+     * passes in the browser and the Node route must not be refused here: this is
+     * the runtime the public host actually uses.
+     */
     $phone = trim((string) ($payload['phone'] ?? ''));
     $phoneDigits = preg_replace('/\D/', '', $phone) ?? '';
-    if (strlen($phone) < 7 || strlen($phone) > 18 || preg_match('/^[0-9+\-\s]+$/', $phone) !== 1) {
-        $fields['phone'] = 'Enter a mobile number we can call you on.';
-    } elseif (strlen($phoneDigits) < 10 || count(array_unique(str_split($phoneDigits))) === 1) {
+    $phoneOk = strlen($phone) >= 7
+        && strlen($phone) <= 18
+        && preg_match('/^[0-9+\-\s]+$/', $phone) === 1
+        && strlen($phoneDigits) >= 10
+        && strlen($phoneDigits) <= 13
+        && count(array_unique(str_split($phoneDigits))) > 1;
+    if (!$phoneOk) {
         $fields['phone'] = 'Enter a mobile number we can call you on.';
     } else {
         $data['phone'] = $phone;

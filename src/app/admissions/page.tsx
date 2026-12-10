@@ -42,6 +42,7 @@ export default function AdmissionsPage() {
         title={admissionCopy.h1}
         answer={admissionCopy.answer}
         reviewed
+        reviewedLabel={`Last reviewed ${admissionCopy.reviewed}`}
         lede={admissionCopy.lede}
         cta={{ label: "Request a free trade test", href: "#request" }}
         secondary={{ label: "See the five programmes", href: "/training" }}
