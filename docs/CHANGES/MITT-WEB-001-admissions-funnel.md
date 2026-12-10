@@ -59,3 +59,12 @@ docroot, so a code rollback never touches stored leads.
 - Registry must be reachable, with `MITT_REGISTRY_INGEST_SECRET` set on both sides, for the handoff to be `sent`
   rather than `not-configured`.
 - Staff mail requires SPF/DKIM/DMARC on `metkan.in`, or authenticated SMTP.
+
+## Corrections found by running it (2026-12-10)
+
+| Defect | Why it mattered | Fix |
+|---|---|---|
+| Mobile rule disagreed between runtimes | The browser and Node route accepted 7 characters; `admission.php` requires 10–13 digits and rejects repeated ones. A lead could pass on a laptop and disappear on the host. | `isValidMobile()` is the single rule; PHP mirrors it; both covered by tests. |
+| Review date was global | `/admissions` said "1 November 2026" in the hero and "5 December 2026" in its copy — one of them untrue. | `ReviewNote` accepts a label; the page states its own date. |
+| Retried handoff labelled "duplicate" | The registry's insert can take ~3s while it refreshes projections; the 3s timeout fired, the retry hit the idempotency branch, and a fresh lead was recorded as someone else's. | 5s timeout; a 200 on a retry is our own success. |
+| Local notification untestable | Proving the alert path needed a real mailbox. | `scripts/dev-sink.mjs` + `scripts/dev-env.sh` (Keychain), so lead → alert → candidate runs end to end locally. |
