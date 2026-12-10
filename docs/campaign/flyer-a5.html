@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>MITT — A5 Flyer</title>
+<style>
+  @page { size: A5 portrait; margin: 0; }
+  :root{
+    --ink:#12100e; --paper:#fbf7ef; --steel:#2b2b2b; --amber:#f0a020; --rule:#d9cfbc;
+  }
+  *{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  html,body{margin:0;padding:0;background:#ddd;}
+  .sheet{
+    width:148mm; height:210mm; background:var(--paper); color:var(--ink);
+    margin:0 auto; position:relative; overflow:hidden;
+    font-family:-apple-system,"Helvetica Neue",Arial,"Noto Sans Telugu",sans-serif;
+  }
+  .sheet + .sheet{page-break-before:always;}
+  @media screen{ .sheet{margin:12mm auto; box-shadow:0 2px 14px rgba(0,0,0,.25);} }
+
+  /* ---------- front ---------- */
+  .front{display:flex; flex-direction:column;}
+  .topbar{display:flex; align-items:baseline; justify-content:space-between;
+    padding:7mm 9mm 0; }
+  .brand{font-weight:800; letter-spacing:.12em; font-size:11pt;}
+  .brand small{display:block; font-weight:500; letter-spacing:.02em; font-size:6.6pt; color:#5b5248; margin-top:1.5mm;}
+  .city{font-size:6.6pt; letter-spacing:.18em; text-transform:uppercase; color:#5b5248; text-align:right;}
+
+  .hero{padding:9mm 9mm 0;}
+  .kicker{display:inline-block; background:var(--ink); color:var(--paper);
+    font-size:6.8pt; letter-spacing:.22em; text-transform:uppercase; padding:1.6mm 3mm;}
+  h1.te{font-family:"Noto Sans Telugu",-apple-system,sans-serif; font-size:29pt; line-height:1.18;
+    margin:5mm 0 1mm; font-weight:800; letter-spacing:-.01em;}
+  h1.en{font-size:12.5pt; margin:0; font-weight:600; color:#4a4238; letter-spacing:.01em;}
+  .spark{width:26mm; height:1.4mm; background:var(--amber); margin:4mm 0 0;}
+
+  .stats{display:flex; gap:0; margin:7mm 9mm 0; border-top:1.2pt solid var(--ink); border-bottom:1.2pt solid var(--ink);}
+  .stat{flex:1; padding:5.2mm 0; text-align:center; border-right:1px solid var(--rule);}
+  .stat:last-child{border-right:0;}
+  .stat b{display:block; font-size:17pt; line-height:1;}
+  .stat span{display:block; font-size:6.2pt; letter-spacing:.14em; text-transform:uppercase; color:#5b5248; margin-top:1.6mm;}
+
+  .test{flex:1 1 auto; display:flex; margin:6.5mm 9mm 5mm; background:var(--ink); color:var(--paper);}
+  .test .inner{margin:auto; padding:8mm 6mm; width:100%;}
+  .test .t1{font-family:"Noto Sans Telugu",sans-serif; font-size:13pt; font-weight:800; margin:0;}
+  .test .t2{font-size:8.4pt; margin:1.4mm 0 0; color:#e7dcc8; line-height:1.45;}
+  .test .free{float:right; background:var(--amber); color:#12100e; font-weight:800;
+    font-size:8pt; padding:1.4mm 2.6mm; letter-spacing:.06em;}
+
+  .foot{padding:0 9mm 8mm; display:flex; align-items:flex-end; justify-content:space-between;}
+  .audience{margin:5.5mm 9mm 0; font-size:7.9pt; line-height:2.0; color:#3a332b;}
+  .audience div{border-bottom:1px dotted var(--rule); padding-bottom:.9mm;}
+  .audience div:last-child{border-bottom:0;}
+  .audience b{font-weight:800;}
+  .qr{width:25mm; height:25mm; image-rendering:pixelated;}
+  .contact{text-align:right;}
+  .phone{font-size:14pt; font-weight:800; letter-spacing:-.01em;}
+  .addr{font-size:6.4pt; color:#5b5248; line-height:1.5; margin-top:1mm;}
+  .url{font-size:7pt; letter-spacing:.04em; margin-top:1.5mm;}
+  .url b{border-bottom:1pt solid var(--ink);}
+
+  /* ---------- back ---------- */
+  .back{display:flex; flex-direction:column; padding:8mm 9mm 8mm;}
+  .back h2{font-size:11pt; letter-spacing:.16em; text-transform:uppercase; margin:0 0 1mm; font-weight:800;}
+  .back h2 small{display:block; font-size:6pt; letter-spacing:.04em; text-transform:none; color:#5b5248; font-weight:500; margin-top:1mm;}
+  .prog{margin:5mm 0 0; border-top:1px solid var(--rule);}
+  .row{display:flex; gap:3mm; padding:2.6mm 0; border-bottom:1px solid var(--rule);}
+  .row .num{font-size:6.4pt; color:#8a7f6f; width:5mm; padding-top:.6mm; letter-spacing:.05em;}
+  .row .name{font-size:8.4pt; font-weight:700;}
+  .row .desc{font-size:6.6pt; color:#4a4238; line-height:1.45; margin-top:.6mm;}
+  .who{margin:5mm 0 0; font-size:7pt; line-height:1.55; color:#3a332b;}
+  .who b{display:block; font-size:6.4pt; letter-spacing:.16em; text-transform:uppercase; margin-bottom:1.2mm;}
+  .note{margin-top:auto; border-top:1.2pt solid var(--ink); padding-top:3mm;
+    font-size:6pt; line-height:1.5; color:#5b5248;}
+  .how{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; margin:5mm 0 0; font-size:7pt; color:#3a332b;}
+  .how b{display:block; font-size:6.2pt; letter-spacing:.16em; text-transform:uppercase; margin-bottom:1.6mm;}
+  .steps{display:flex; gap:2.5mm;}
+  .steps div{flex:1; border-left:1.4pt solid var(--amber); padding-left:2mm; line-height:1.4; font-size:6.6pt;}
+  .steps span{display:block; font-weight:800; font-size:8.5pt; line-height:1; margin-bottom:.8mm;}
+  .back .bottom{display:flex; justify-content:space-between; align-items:flex-end; margin-top:4mm;}
+  .back .qr{width:18mm;height:18mm;}
+</style>
+</head>
+<body>
+
+<!-- ============ FRONT ============ -->
+<section class="sheet front">
+  <div class="topbar">
+    <div class="brand">MITT<small>Metkan Institute for Technical Training</small></div>
+    <div class="city">Autonagar · Visakhapatnam</div>
+  </div>
+
+  <div class="hero">
+    <span class="kicker">Formerly St. Patrick Welding Institute</span>
+    <h1 class="te">పాస్ అయ్యే<br>వెల్డ్ నేర్చుకోండి.</h1>
+    <h1 class="en">Learn the weld that passes.</h1>
+    <div class="spark"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>14</b><span>Welding booths</span></div>
+    <div class="stat"><b>80%</b><span>Hands-on</span></div>
+    <div class="stat"><b>2</b><span>Months</span></div>
+    <div class="stat"><b>23+</b><span>Years</span></div>
+  </div>
+
+  <div class="audience">
+    <div><b>Beginners</b> — a trade in two months, from the first bead</div>
+    <div><b>Helpers &amp; riggers</b> — move up to the welding gun</div>
+    <div><b>Working welders</b> — the 6G or TIG test that keeps failing</div>
+    <div><b>Companies</b> — a trained, trade-tested team on your procedure</div>
+  </div>
+
+  <div class="test">
+    <div class="inner">
+      <span class="free">FREE</span>
+      <p class="t1">ఉచిత ట్రేడ్ టెస్ట్</p>
+      <p class="t2">Weld for 30 minutes on a real booth. We score it, photograph it, and hand you a one-page report on what to fix. No fee, no obligation to join.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <img class="qr" src="assets/qr-admissions-flyer.png" alt="Scan to request a trade test">
+    <div class="contact">
+      <div class="url">Scan · <b>metkan.in/admissions</b></div>
+      <div class="phone">74163 42020</div>
+      <div class="addr">A-3, B Block, Autonagar,<br>Visakhapatnam 530012</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BACK ============ -->
+<section class="sheet back">
+  <h2>Programmes<small>Two months, full-time · beginner, advanced and upskilling groups</small></h2>
+
+  <div class="prog">
+    <div class="row"><div class="num">01</div><div>
+      <div class="name">Structural Welding</div>
+      <div class="desc">Plate welding in 1G, 2G, 3G, 4G · SMAW (stick) · GMAW (MIG) · joint preparation</div></div></div>
+    <div class="row"><div class="num">02</div><div>
+      <div class="name">Pipe Welding Mastery</div>
+      <div class="desc">Pipe welding 2G, 5G, 6G · GTAW (TIG) · SMAW · multi-process · weld-test preparation</div></div></div>
+    <div class="row"><div class="num">03</div><div>
+      <div class="name">Industrial Pipe Fitter</div>
+      <div class="desc">Pipe drawings · isometric interpretation · layout · cutting and bevelling · threading · fit-up</div></div></div>
+    <div class="row"><div class="num">04</div><div>
+      <div class="name">Structural Fitter / Fabricator</div>
+      <div class="desc">Structural drawings · layout and marking · fitting beams and channels · fabrication practice</div></div></div>
+    <div class="row"><div class="num">05</div><div>
+      <div class="name">Corporate &amp; Custom Upskilling</div>
+      <div class="desc">Company-specific procedures · multi-process welding · flexible schedules for teams</div></div></div>
+  </div>
+
+  <div class="who">
+    <b>Who it is for</b>
+    Beginners who want a trade · helpers and riggers who want to move up · working welders who need a 6G or TIG test to pass · companies that need a trained, trade-tested team.
+  </div>
+
+  <div class="how">
+    <b>How a seat is decided</b>
+    <div class="steps">
+      <div><span>1</span>Call or scan the code</div>
+      <div><span>2</span>Free trade test at the workshop</div>
+      <div><span>3</span>Batch date and fee confirmed in person</div>
+    </div>
+  </div>
+
+  <div class="note">
+    Programme fees, batch dates and seats are confirmed directly when you call — we do not print a price we cannot stand behind. MITT does not claim government certification, affiliation or a job guarantee. Placement assistance and interview preparation are provided.
+  </div>
+
+  <div class="bottom">
+    <img class="qr" src="assets/qr-admissions-flyer.png" alt="Scan to request a trade test">
+    <div style="text-align:right">
+      <div class="phone" style="font-size:11pt">74163 42020 · 98496 77007</div>
+      <div class="addr">mittvizag@gmail.com · Call for batch timings</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
