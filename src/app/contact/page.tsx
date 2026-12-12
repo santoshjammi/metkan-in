@@ -107,7 +107,7 @@ export default function ContactPage() {
 
           <aside
             aria-labelledby="contact-methods-heading"
-            className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start lg:border-l lg:border-line lg:pl-10"
+            className="lg:col-span-5 lg:sticky lg:top-10 lg:self-start lg:border-l lg:border-line lg:pl-10"
           >
             <h2 id="contact-methods-heading" className="eyebrow text-steel-hi">
               Speak to MITT directly

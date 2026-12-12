@@ -144,7 +144,7 @@ export default function ForEmployersPage() {
       {/* ── 03 — Categories ──────────────────────────────────────────────── */}
       <Section tone="dark" aria-labelledby="categories-heading">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-10 lg:self-start">
             <SectionHeading
               id="categories-heading"
               eyebrow="Capability"
@@ -184,7 +184,7 @@ export default function ForEmployersPage() {
       {/* ── 04 — Process transparency ────────────────────────────────────── */}
       <Section tone="light" aria-labelledby="transparency-heading">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-10 lg:self-start">
             <SectionHeading
               id="transparency-heading"
               eyebrow="Process"
@@ -350,7 +350,7 @@ export default function ForEmployersPage() {
       {/* ── 07 — FAQ ─────────────────────────────────────────────────────── */}
       <Section tone="dark" aria-labelledby="faq-heading">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:col-span-4 lg:sticky lg:top-10 lg:self-start">
             <SectionHeading
               id="faq-heading"
               eyebrow="Questions"

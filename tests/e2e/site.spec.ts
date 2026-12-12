@@ -51,7 +51,7 @@ test.describe("routes and structure", () => {
 
   test("every internal nav target returns 200", async ({ page }) => {
     await page.goto("/");
-    const hrefs = await page.locator("header nav a, footer nav a").evaluateAll((els) =>
+    const hrefs = await page.locator('header nav a, aside[aria-label="Site"] nav a, footer nav a').evaluateAll((els) =>
       Array.from(new Set(els.map((e) => (e as HTMLAnchorElement).getAttribute("href") ?? ""))),
     );
     const internal = hrefs.filter((h) => h.startsWith("/"));

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MobileNav } from "./MobileNav";
-import { navGroups, primaryAction, site } from "@/content/site";
+import { primaryAction, site } from "@/content/site";
 
 /**
  * Sticky header. Transparent while the hero is behind it, solid ink once the
@@ -33,7 +33,7 @@ export function SiteHeader() {
   return (
     <header
       className={[
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-arc",
+        "fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-arc lg:hidden",
         scrolled
           ? "border-b border-line bg-ink"
           : "border-b border-transparent bg-transparent",
@@ -65,62 +65,6 @@ export function SiteHeader() {
             {site.legalName}
           </span>
         </Link>
-
-        {/*
-          The menu sits with the logo, not floating in the middle. A vertical rule
-          separates the groups, so the bar reads as two offers — train, hire — and
-          then the institute, rather than seven equally-ranked links.
-        */}
-        <nav aria-label="Primary" className="hidden lg:block">
-          <div className="ml-5 flex items-center xl:ml-8">
-            {navGroups.map((group, index) => (
-              <div
-                key={group.id}
-                className={
-                  index === 0
-                    ? "flex items-center"
-                    : "ml-5 flex items-center border-l border-line pl-5 xl:ml-7 xl:pl-7"
-                }
-              >
-                <ul className="flex items-center gap-5 xl:gap-7">
-                  {group.items.map((item) => {
-                    const active =
-                      pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          aria-current={active ? "page" : undefined}
-                          className={[
-                            "group/nav inline-flex min-h-11 items-center whitespace-nowrap text-[0.875rem] font-medium",
-                            "transition-colors duration-200 ease-arc",
-                            active ? "text-ivory" : "text-ivory/90 hover:text-ivory",
-                          ].join(" ")}
-                        >
-                          {/* 1px copper rule, 6px below the label. Anchored to the
-                              label box rather than the 44px hit area. */}
-                          <span
-                            className={[
-                              "relative",
-                              "after:absolute after:inset-x-0 after:-bottom-1.5 after:h-px after:origin-left",
-                              "after:bg-copper after:transition-transform after:duration-200 after:ease-arc",
-                              active
-                                ? "after:scale-x-100"
-                                : "after:scale-x-0 group-hover/nav:after:scale-x-100 group-focus-visible/nav:after:scale-x-100",
-                            ].join(" ")}
-                          >
-                            {item.label}
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
           {/* A number people can tap is worth more here than another link. Hidden

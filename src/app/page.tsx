@@ -211,7 +211,7 @@ export default function HomePage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
           {/* Sticky rail: travels with the timeline, releases at the last stage.
               Static flow below 1024px, where the timeline is already stacked. */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-10 lg:self-start">
             <SectionHeading
               id="process-heading"
               eyebrow="How an engagement works"

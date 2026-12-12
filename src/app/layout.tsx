@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteRail } from "@/components/layout/SiteRail";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { heroMedia } from "@/content/evidence";
 import { site } from "@/content/site";
@@ -72,9 +73,14 @@ export default function RootLayout({
     >
       <body className="bg-ink font-sans text-ivory">
         <SkipLink />
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        {/* The rail owns navigation from lg up; the top bar is the small-screen
+            equivalent. Content is offset so the rail never overlaps a headline. */}
+        <SiteRail />
+        <div className="lg:pl-60">
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

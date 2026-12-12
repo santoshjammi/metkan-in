@@ -196,12 +196,12 @@ export default function TrainingPage() {
           <div className="lg:col-span-7 lg:col-start-6">
             <FAQAccordion items={trainingFaqs} tone="dark" />
 
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
               <p className="meta max-w-[34ch] text-steel-hi">
                 Requirements, numbers and timelines can be discussed before
                 anything is scheduled.
               </p>
-              <Button href="/contact" size="md" className="shrink-0">
+              <Button href="/contact" size="md" className="max-w-full">
                 {cta.primary}
                 <ArrowRight aria-hidden="true" size={16} strokeWidth={1.6} />
               </Button>
