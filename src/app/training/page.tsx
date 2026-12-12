@@ -63,7 +63,10 @@ export default function TrainingPage() {
         answer={seoCopy.training.answer}
         reviewed
         lede="Five programmes taught in a working workshop: welding, pipe fitting and structural fabrication, for beginners, working professionals and people upskilling in a new process."
-        cta={{ label: cta.primaryShort, href: "/contact" }}
+        /* Programmes are the trainee's page: the page-level button now agrees with
+           the header's, instead of asking a would-be welder for a workforce
+           requirement. */
+        cta={{ label: "Book a trade test", href: "/admissions" }}
         secondary={{ label: "See the trade categories", href: "/capabilities" }}
         meta={{
           label: "On this page",

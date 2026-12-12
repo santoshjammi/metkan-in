@@ -84,17 +84,71 @@ export const cta = {
   training: "Explore Training Capabilities",
 } as const;
 
+/**
+ * Primary navigation, in the order a visitor needs it.
+ *
+ * Two audiences and one institution: **train** (a person who wants the trade),
+ * **hire** (an employer or agency), and **the institute** (who MITT is). The
+ * trainee pair comes first because that is the page most visitors are looking
+ * for; the employer trio follows as one uninterrupted block so the header reads
+ * as two offers rather than seven equally-ranked links.
+ *
+ * `Contact` is deliberately absent: it is the header's action button, and a bar
+ * that lists the same destination twice wastes the most valuable slot on screen.
+ */
 export const nav = [
+  { label: "Training", href: "/training" },
+  { label: "Admissions", href: "/admissions" },
   { label: "For employers", href: "/for-employers" },
   { label: "Capabilities", href: "/capabilities" },
-  { label: "Training", href: "/training" },
-  /* The trainee entry point. Kept next to Training because that is the page a
-     prospective student lands on first. */
-  { label: "Admissions", href: "/admissions" },
   { label: "Our process", href: "/our-process" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ] as const;
+
+/** The same links, grouped — the header renders the groups with a rule between. */
+export const navGroups = [
+  {
+    id: "train",
+    label: "Train",
+    items: [
+      { label: "Training", href: "/training" },
+      { label: "Admissions", href: "/admissions" },
+    ],
+  },
+  {
+    id: "hire",
+    label: "Hire",
+    items: [
+      { label: "For employers", href: "/for-employers" },
+      { label: "Capabilities", href: "/capabilities" },
+      { label: "Our process", href: "/our-process" },
+    ],
+  },
+  {
+    id: "institute",
+    label: "The institute",
+    items: [{ label: "About", href: "/about" }],
+  },
+] as const;
+
+/**
+ * The header's single action, chosen by where the visitor already is.
+ *
+ * A trainee browsing the programmes is offered the trade test; an employer
+ * reading the capabilities page is offered the requirement form. One button,
+ * one job — instead of one button that is wrong for half the audience.
+ */
+export const employerRoutes = ["/for-employers", "/capabilities", "/our-process", "/contact"] as const;
+
+export function primaryAction(pathname: string): { label: string; href: string } {
+  const onEmployerPage = employerRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+
+  return onEmployerPage
+    ? { label: "Discuss a requirement", href: "/contact" }
+    : { label: "Book a trade test", href: "/admissions" };
+}
 
 export const orgTypes = [
   { value: "employer", label: "Employer / industrial client" },

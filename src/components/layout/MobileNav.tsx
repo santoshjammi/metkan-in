@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { cta, nav, site } from "@/content/site";
+import { navGroups, primaryAction, site } from "@/content/site";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -26,6 +27,8 @@ function visibleFocusables(root: HTMLElement | null): HTMLElement[] {
  */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const action = primaryAction(pathname);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -136,35 +139,38 @@ export function MobileNav() {
           </div>
 
           <nav aria-label="Primary" className="shell flex-1 pt-4">
-            <ul className="flex flex-col">
-              {nav.map((item, index) => (
-                <li
-                  key={item.href}
-                  className="mitt-nav-row border-b border-line"
-                  style={{ animationDelay: `${50 + Math.min(index, 6) * 50}ms` }}
-                >
-                  <Link
-                    href={item.href}
-                    onClick={close}
-                    className="flex items-baseline justify-between gap-4 py-4 font-display text-[1.6rem] tracking-[-0.02em] text-ivory"
-                  >
-                    {item.label}
-                    <span className="text-[0.65rem] tabular-nums tracking-[0.14em] text-steel">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {navGroups.map((group) => (
+              <div key={group.id} className="pb-2 last:pb-0">
+                {/* The same two offers as the desktop bar, said out loud — a
+                    seven-item list with no headings is what made the old menu
+                    hard to read. */}
+                <p className="pb-1 pt-4 text-[0.62rem] uppercase tracking-[0.22em] text-steel-hi">
+                  {group.label}
+                </p>
+                <ul className="flex flex-col">
+                  {group.items.map((item) => (
+                    <li key={item.href} className="mitt-nav-row border-b border-line">
+                      <Link
+                        href={item.href}
+                        onClick={close}
+                        className="flex items-baseline justify-between gap-4 py-4 font-display text-[1.6rem] tracking-[-0.02em] text-ivory"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
 
           <div className="shell shrink-0 border-t border-line pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
             <Link
-              href="/contact"
+              href={action.href}
               onClick={close}
               className="flex min-h-12 w-full items-center justify-center rounded-xs border border-copper bg-copper px-5 text-sm font-medium text-ink"
             >
-              {cta.primary}
+              {action.label}
             </Link>
             <p className="mt-4 text-xs leading-relaxed text-steel">
               {site.locationLine}
