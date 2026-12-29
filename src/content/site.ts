@@ -46,15 +46,18 @@ export const site = {
     source: "Owner, 2026-10-30",
   },
   email: {
-    display: "mittvizag@gmail.com",
-    href: "mailto:mittvizag@gmail.com",
+    /* Owner-directed 2026-12-29: metkanengg@gmail.com is the monitored inbox and
+       the destination for website enquiries. `contact@metkan.in` is being created
+       as a domain mailbox that forwards here - swap this value once it is live. */
+    display: "metkanengg@gmail.com",
+    href: "mailto:metkanengg@gmail.com",
     placeholder: false,
-    source: "MITT published flyer, 2026-11-01",
+    source: "Owner, 2026-12-29",
   },
   /** Also published by MITT. Offered as a second route, not as the default. */
   secondaryEmail: {
-    display: "metkanengg@gmail.com",
-    href: "mailto:metkanengg@gmail.com",
+    display: "mittvizag@gmail.com",
+    href: "mailto:mittvizag@gmail.com",
   },
   /** Additional published numbers, in the order MITT prints them. */
   secondaryPhones: [
