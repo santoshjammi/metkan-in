@@ -31,4 +31,10 @@ ingress:
   - hostname: www.metkan.in
     service: http://127.0.0.1:3220
 
+  # Hirex (Worker Registry) - the MITT recruitment app. Container wr-web,
+  # published on 127.0.0.1:3050 by Docker, healthy. This is the app's primary
+  # hostname now; workers.makeoptimizer.tech continues to answer as well.
+  - hostname: mitt-hirex.makeoptimizer.tech
+    service: http://127.0.0.1:3050
+
   - service: http_status:404
