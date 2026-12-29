@@ -280,3 +280,31 @@ their ports are not listening — `api-ristorante` (4000), `ristorante` (3000), 
 
 **Still outstanding:** W1 (nameserver move to Cloudflare — owner action), W5 (mail for
 `/api/enquiry`; `notifyConfigured` is false), W6 (backups of `var/enquiries`).
+
+## 10. Mail: forward-only addresses (free)
+
+MITT does not want paid mailboxes yet. The requirement is **inbound redirection only**: every
+`@metkan.in` address forwards to the single real inbox `metkanengg@gmail.com`. Professional
+mailboxes are a later decision.
+
+**Cloudflare Email Routing** is the free way to do this, and its **catch-all** rule means no
+per-address work: `contact@`, `careers@`, `accounts@` and any address invented later all forward
+immediately.
+
+**Blocker:** Email Routing works by Cloudflare owning the zone's MX records. `metkan.in` is delegated
+to `aster`/`helios.dns-parking.com`, so Cloudflare cannot receive mail for it at all. The zone must be
+added to Cloudflare and the nameservers pointed at Cloudflare first.
+
+Owner steps (dashboards the agent cannot reach):
+1. Cloudflare → Add a site → `metkan.in` (free) → accept the imported A records.
+2. Hostinger → Domains → `metkan.in` → Nameservers → Custom → the two Cloudflare nameservers.
+3. Wait for the zone to show **Active**.
+
+Then either run `scripts/setup-email-routing.sh` (needs a scoped `CLOUDFLARE_API_TOKEN` in Keychain
+service `hermes-secret`), or do it in the dashboard: Email → Email Routing → Enable → add destination
+`metkanengg@gmail.com` → create a catch-all rule → **click the verification email** Cloudflare sends
+to that inbox.
+
+**Receiving is not sending.** Email Routing has no outbound path, so the website's enquiry
+notification still needs an SMTP credential (`MITT_SMTP_*` in the launchd plist). The `EAUTH` failure
+observed on 2026-12-29 is that separate problem, not this one.
