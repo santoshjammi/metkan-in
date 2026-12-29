@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.saiameya.metkan.web</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/kgt/.local/node/current/bin/node</string>
+        <string>/Users/kgt/apps/metkan/node_modules/next/dist/bin/next</string>
+        <string>start</string>
+        <string>-p</string>
+        <string>3220</string>
+        <!-- Bind loopback only. Cloudflare Tunnel connects from this machine, so
+             nothing needs the LAN interface; a 0.0.0.0 bind is a LAN exposure. -->
+        <string>-H</string>
+        <string>127.0.0.1</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/kgt/apps/metkan</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>NODE_ENV</key>
+        <string>production</string>
+        <key>NEXT_PUBLIC_SITE_URL</key>
+        <string>https://metkan.in</string>
+        <key>MITT_LEAD_DIR</key>
+        <string>/Users/kgt/apps/metkan/var/enquiries</string>
+        <!-- Staff notification for /api/enquiry. The SMTP password is NOT here:
+             src/lib/notify.ts reads it from the macOS Keychain (service mitt-smtp,
+             account smtp-pass). Everything else is safe to keep in the plist. -->
+        <key>MITT_SMTP_HOST</key>
+        <string>smtp.gmail.com</string>
+        <key>MITT_SMTP_PORT</key>
+        <string>465</string>
+        <key>MITT_SMTP_SECURE</key>
+        <string>true</string>
+        <key>MITT_SMTP_USER</key>
+        <string>metkanengg@gmail.com</string>
+        <key>MITT_SMTP_FROM</key>
+        <string>MITT Website &lt;metkanengg@gmail.com&gt;</string>
+        <key>MITT_NOTIFY_TO</key>
+        <string>metkanengg@gmail.com</string>
+        <key>MITT_KEYCHAIN_SERVICE</key>
+        <string>mitt-smtp</string>
+        <key>PATH</key>
+        <string>/Users/kgt/.local/node/current/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/kgt/ci/logs/metkan.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/kgt/ci/logs/metkan.err.log</string>
+
+    <key>ProcessType</key>
+    <string>Interactive</string>
+</dict>
+</plist>

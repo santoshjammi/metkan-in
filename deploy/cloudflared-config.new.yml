@@ -1,0 +1,34 @@
+tunnel: 523867b7-2ef8-4b6d-ba94-420bc7f55143
+credentials-file: /Users/kgt/.cloudflared/523867b7-2ef8-4b6d-ba94-420bc7f55143.json
+
+# Existing hostnames are reproduced byte-for-byte from config.yml. Two new
+# entries are appended immediately before the catch-all, because any ingress
+# entry after `http_status:404` is dead.
+ingress:
+  - hostname: api-ristorante.makeoptimizer.tech
+    service: http://localhost:4000
+  - hostname: ristorante.makeoptimizer.tech
+    service: http://localhost:3000
+  - hostname: discovery.makeoptimizer.tech
+    service: http://localhost:3040
+  - hostname: rip.makeoptimizer.tech
+    service: http://localhost:3010
+  - hostname: workers.makeoptimizer.tech
+    service: http://localhost:3050
+  - hostname: saga.makeoptimizer.tech
+    service: http://localhost:8080
+  - hostname: support.makeoptimizer.tech
+    service: http://127.0.0.1:3100
+
+  # MITT (metkan.in) - Next.js server on 127.0.0.1:3220, launchd
+  # com.saiameya.metkan.web. The metkan.in entries are inert until the zone's
+  # nameservers move to Cloudflare; metkan.makeoptimizer.tech is live immediately
+  # because that zone is already managed here.
+  - hostname: metkan.makeoptimizer.tech
+    service: http://127.0.0.1:3220
+  - hostname: metkan.in
+    service: http://127.0.0.1:3220
+  - hostname: www.metkan.in
+    service: http://127.0.0.1:3220
+
+  - service: http_status:404

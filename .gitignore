@@ -25,3 +25,6 @@ AGENTS.md
 
 # packaged deploy snapshots
 dist/
+
+# test artifacts from the admissions suite
+.test-admissions/
