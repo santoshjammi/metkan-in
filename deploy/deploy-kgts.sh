@@ -46,7 +46,13 @@ else
 fi
 
 echo "== build"
-NEXT_PUBLIC_SITE_URL="https://metkan.in" npm run build >/tmp/metkan-build.log 2>&1 || {
+# The public origin is baked into canonical tags, sitemap, robots and og:url.
+# Default is the real domain; override for an interim host (e.g. while metkan.in
+# redirects here) so the canonical matches the URL actually being served instead
+# of pointing at a URL that redirects back to this page.
+SITE_URL="${MITT_SITE_URL:-https://metkan.in}"
+echo "   public origin: $SITE_URL"
+NEXT_PUBLIC_SITE_URL="$SITE_URL" npm run build >/tmp/metkan-build.log 2>&1 || {
   tail -12 /tmp/metkan-build.log; exit 1; }
 [ -f .next/BUILD_ID ] || { echo "   ERROR: no BUILD_ID - not a server artifact" >&2; exit 1; }
 

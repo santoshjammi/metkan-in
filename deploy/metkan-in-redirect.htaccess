@@ -1,0 +1,25 @@
+# metkan.in -> metkan.makeoptimizer.tech  (INTERIM redirect)
+#
+# Upload this as  public_html/.htaccess  on the Hostinger hosting for metkan.in.
+# Everything, at any path, 301s to the same path on the live site.
+#
+# Why 301 and not a meta refresh: a 301 is what search engines follow without
+# keeping the old URL, and it works for every path including ones that do not exist
+# as files.
+#
+# Rollback: delete this file. The docroot is currently empty (every path 404s), so
+# there is nothing else to restore.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Let certificate validation through if one is ever added for this host.
+  RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+  # 301 every request, preserving the path and query string.
+  RewriteRule ^(.*)$ https://metkan.makeoptimizer.tech/$1 [R=301,L]
+</IfModule>
+
+# If mod_rewrite is unavailable the site must fail visibly, not silently serve
+# nothing: this keeps the 404 honest instead of a bare 403.
+ErrorDocument 404 /404.html
